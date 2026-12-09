@@ -389,3 +389,30 @@ describe('generateConfiguration', () => {
     expect(win.__EXPORTS__.generateConfiguration(data)).toMatchSnapshot();
   });
 });
+describe('engaged time through New configuration options', () => {
+  test.each([true, false, { heartbeatIntervalMillis: 15000, inactivityTimeoutMillis: 180000 }])(
+    'passes the SDK option through unchanged: %p', (engagedTimeTracking) => {
+      const autocapture = { engagedTimeTracking, pageViews: true, sessions: false };
+      const result = win.__EXPORTS__.generateConfiguration({
+        ...BASE_DATA,
+        detSession: true,
+        initOptionsMore: { autocapture, flushIntervalMillis: 1000 },
+      });
+      expect(result.autocapture).toEqual(autocapture);
+      expect(result.flushIntervalMillis).toBe(1000);
+    },
+  );
+
+  test('does not enable engaged time without an explicit override', () => {
+    expect(win.__EXPORTS__.generateConfiguration(BASE_DATA).autocapture.engagedTimeTracking).toBeUndefined();
+  });
+
+  test('the final object can override the disabled Autocapture checkbox', () => {
+    const result = win.__EXPORTS__.generateConfiguration({
+      ...BASE_DATA,
+      defaultEventTracking: false,
+      initOptionsMore: { autocapture: { engagedTimeTracking: true, pageViews: true } },
+    });
+    expect(result.autocapture).toEqual({ engagedTimeTracking: true, pageViews: true });
+  });
+});

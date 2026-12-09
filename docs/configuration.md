@@ -106,6 +106,56 @@ object for keys like `autocapture`.
 
 The Custom Enrichment checkbox has been removed. Existing saved tags can still contain
 `data.customEnrichment`; the template ignores it and initializes normally. The template
-loads Browser SDK 2.50.1, which no longer installs the plugin. Explicit
+loads Browser SDK 2.52.0, which no longer installs the plugin. Explicit
 `customEnrichment` values in either configuration field remain compatible with the SDK
 as a deprecated no-op.
+
+## Engaged time tracking
+
+The tag loads Browser SDK **2.52.0**. Engaged time is opt-in and uses the existing
+**New configuration options** field; there is no additional checkbox or change to
+the companion configuration variable template.
+
+Create a **Custom JavaScript** variable in GTM and assign it to **New configuration
+options** on the init tag:
+
+```js
+function() {
+  return {
+    autocapture: {
+      engagedTimeTracking: true,
+      pageViews: { trackHistoryChanges: 'all' },
+      attribution: true,
+      sessions: true,
+      fileDownloads: true,
+      formInteractions: true,
+      elementInteractions: false,
+      frustrationInteractions: false,
+      networkTracking: false,
+      webVitals: false,
+      pageUrlEnrichment: true
+    }
+  };
+}
+```
+
+This example enables standard page views and engaged time. Adjust **every**
+autocapture option to match your intended tracking, including any allowlists and
+attribution settings. The object replaces all Autocapture UI settings, even when
+the Autocapture checkbox is unchecked. Omit `engagedTimeTracking` or set it to
+`false` to leave engaged time disabled. Use a boolean, not the string `"true"`.
+
+For advanced settings, replace `engagedTimeTracking: true` with an options object:
+
+```js
+engagedTimeTracking: {
+  heartbeatIntervalMillis: 15000,
+  inactivityTimeoutMillis: 180000
+}
+```
+
+Engaged time starts on a matching page-view event. The default event name is
+`[Amplitude] Page Viewed`. With legacy `Page View` events or another custom event
+name, set `pageViewEventType` in the options object to the emitted name. Engaged
+page views use delayed ingestion and include `[Amplitude] Engaged Time`; they do
+not necessarily appear in charts immediately.

@@ -1116,7 +1116,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "initOptionsMore",
         "displayName": "New configuration options",
         "simpleValueType": true,
-        "help": "Use the Amplitude Configuration Variable Template to create a configuration variable for new SDK options. It will be merged with the other configuration options set in this template.",
+        "help": "Use an Amplitude Configuration Variable or Custom JavaScript variable returning an object for new SDK options, including autocapture.engagedTimeTracking. These options override the template settings. Nested objects such as autocapture are replaced entirely; include all desired tracking options.",
         "valueHint": "{{new config options}}"
       },
       {
@@ -1407,7 +1407,7 @@ const makeTableMap = require('makeTableMap');
 const JSON = require('JSON');
 
 // Constants
-const WRAPPER_VERSION = '2.50.1';
+const WRAPPER_VERSION = '2.52.0';
 const JS_URL = 'https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-'+WRAPPER_VERSION+'.min.js.br';
 const LOG_PREFIX = '[Amplitude / GTM] ';
 const WRAPPER_NAMESPACE = '_amplitude';
@@ -1724,6 +1724,8 @@ const generateConfiguration = (data) => {
     initOptions.autocapture = false;
   }
 
+  // Apply new SDK options last, including autocapture.engagedTimeTracking.
+  // This is a shallow merge: an autocapture override must include all desired tracking options.
   const mergedOptions = mergeObject(initOptions, data.initOptionsMore);
 
   if(initOptions.logLevel == 4){
@@ -1998,6 +2000,27 @@ ___WEB_PERMISSIONS___
 ___TESTS___
 
 scenarios:
+- name: Init tag passes engaged time through New configuration options
+  code: |-
+    [true, false, {heartbeatIntervalMillis: 15000, inactivityTimeoutMillis: 180000}].forEach(value => {
+      mockData.type = 'init';
+      mockData.defaultEventTracking = true;
+      mockData.initOptionsMore = {
+        autocapture: {engagedTimeTracking: value, pageViews: true, sessions: false}
+      };
+      mock('injectScript', (url, onsuccess) => {
+        assertThat(url).isEqualTo('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.52.0.min.js.br');
+        onsuccess();
+      });
+      mock('copyFromWindow', key => {
+        return function(instanceName, command, apiKey, userId, config) {
+          assertThat(command).isEqualTo('init');
+          assertThat(config.autocapture).isEqualTo(mockData.initOptionsMore.autocapture);
+        };
+      });
+      runCode(mockData);
+      assertApi('gtmOnSuccess').wasCalled();
+    });
 - name: Init tag with a single exclude referrer
   code: |-
     const excludeReferrers = "test.com";
