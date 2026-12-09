@@ -1083,7 +1083,7 @@
         "name": "initOptionsMore",
         "displayName": "New configuration options",
         "simpleValueType": true,
-        "help": "Use an Amplitude Configuration Variable or Custom JavaScript variable returning an object for new SDK options, including autocapture.engagedTimeTracking. These options override the template settings. Nested objects such as autocapture are replaced entirely; include all desired tracking options.",
+        "help": "Use the Amplitude Configuration Variable Template to create a configuration variable for new SDK options. It will be merged with the other configuration options set in this template.",
         "valueHint": "{{new config options}}"
       },
       {
