@@ -43,7 +43,6 @@ describe('generateConfiguration', () => {
       deviceModel: true,
       sessionReplay: true,
       guidesSurveys: true,
-      customEnrichment: true,
       detAttribution: true,
       attributionExcludeReferrers: 'test',
       attributionExcludeReferrersRegex: 'test',
@@ -360,25 +359,17 @@ describe('generateConfiguration', () => {
       userAgentEnrichment: undefined,
       sessionReplay: undefined,
       guidesSurveys: undefined,
-      customEnrichment: undefined,
     };
     expect(win.__EXPORTS__.generateConfiguration(data)).toMatchSnapshot();
   });
 
-  test('custom enrichment enabled', () => {
-    const data: GeneratedGtmParameters = {
-      ...BASE_DATA,
-      customEnrichment: true,
-    };
-    expect(win.__EXPORTS__.generateConfiguration(data).customEnrichment).toBe(true);
-  });
+  test.each([true, false, undefined])('ignores legacy saved customEnrichment=%s', (customEnrichment) => {
+    // Old saved tags can still supply fields removed from the template schema.
+    const data = { ...BASE_DATA, customEnrichment };
+    const config = win.__EXPORTS__.generateConfiguration(data);
 
-  test('custom enrichment disabled', () => {
-    const data: GeneratedGtmParameters = {
-      ...BASE_DATA,
-      customEnrichment: false,
-    };
-    expect(win.__EXPORTS__.generateConfiguration(data).customEnrichment).toBe(false);
+    expect(config).toEqual(win.__EXPORTS__.generateConfiguration({ ...BASE_DATA }));
+    expect(config).not.toHaveProperty('customEnrichment');
   });
 
   test('network tracking with string networkTrackingIgnoreAmplitudeRequests set to "true"', () => {
