@@ -18,7 +18,7 @@ In `generateConfiguration(data)` (`template.tpl`) the order is:
    This is either the manual key/value table, the GTM variable you picked, or `{}`.
 2. **UI settings layered on top** (`template.tpl:1518`–`1735`) — the tag mutates the base
    object with the checkboxes/fields: `autocapture`, `sessionReplay`, `guidesSurveys`,
-   `customEnrichment`, `trackingOptions`, etc. **These overwrite matching keys in the base.**
+   `trackingOptions`, etc. **These overwrite matching keys in the base.**
 3. **Merge the 🔵 field last** (`template.tpl:1737`):
    ```js
    const mergedOptions = mergeObject(initOptions, data.initOptionsMore);
@@ -61,7 +61,6 @@ The variable becomes the **base**. The UI's autocapture block then runs and
   deviceId: 'my-device-id',              // ✅ kept (UI never touches it)
   autocapture: { /* UI autocapture */ }, // ❌ entire object overwritten —
                                          //    attribution + newAutocaptureOption lost
-  customEnrichment: false,
   sessionReplay: false,
   guidesSurveys: false
 }
@@ -77,7 +76,6 @@ your `autocapture` **replaces** the UI's autocapture object entirely.
 ```js
 {
   // ...everything the UI built...
-  customEnrichment: false,
   sessionReplay: false,
   guidesSurveys: false,
   deviceId: 'my-device-id',              // ✅ added
@@ -103,3 +101,11 @@ object for keys like `autocapture`.
 
 > Tip: set `logLevel: 4` and the tag logs both the pre-merge and merged config
 > (`template.tpl:1739`–`1741`).
+
+## Existing tags with Custom Enrichment
+
+The Custom Enrichment checkbox has been removed. Existing saved tags can still contain
+`data.customEnrichment`; the template ignores it and initializes normally. The template
+loads Browser SDK 2.50.1, which no longer installs the plugin. Explicit
+`customEnrichment` values in either configuration field remain compatible with the SDK
+as a deprecated no-op.

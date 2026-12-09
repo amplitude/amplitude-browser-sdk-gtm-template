@@ -1339,13 +1339,6 @@
         "checkboxText": "Enable Guides and Surveys Plugin",
         "simpleValueType": true,
         "defaultValue": false
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "customEnrichment",
-        "checkboxText": "Enable Custom Enrichment Plugin",
-        "simpleValueType": true,
-        "defaultValue": false
       }
     ]
   },

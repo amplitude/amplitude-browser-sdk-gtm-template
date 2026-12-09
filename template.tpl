@@ -1372,13 +1372,6 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Enable Guides and Surveys Plugin",
         "simpleValueType": true,
         "defaultValue": false
-      },
-      {
-        "type": "CHECKBOX",
-        "name": "customEnrichment",
-        "checkboxText": "Enable Custom Enrichment Plugin",
-        "simpleValueType": true,
-        "defaultValue": false
       }
     ]
   },
@@ -1414,7 +1407,7 @@ const makeTableMap = require('makeTableMap');
 const JSON = require('JSON');
 
 // Constants
-const WRAPPER_VERSION = '2.49.4';
+const WRAPPER_VERSION = '2.50.1';
 const JS_URL = 'https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-'+WRAPPER_VERSION+'.min.js.br';
 const LOG_PREFIX = '[Amplitude / GTM] ';
 const WRAPPER_NAMESPACE = '_amplitude';
@@ -1538,9 +1531,6 @@ const generateConfiguration = (data) => {
       deviceModel: data.deviceModel,
     };
   }
-
-  // Configuration for Custom Enrichment Plugin
-  initOptions.customEnrichment = !!data.customEnrichment;
 
   // Configuration for Session Replay Plugin
   if (!!data.sessionReplay) {

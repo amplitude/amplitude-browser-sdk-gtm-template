@@ -58,6 +58,23 @@ describe('onsuccess', () => {
     expect(mockAmplitude).toMatchSnapshot();
   });
 
+  test.each([true, false])('initializes a legacy saved tag with customEnrichment=%s', (customEnrichment) => {
+    win.data = {
+      ...BASE_DATA,
+      customEnrichment,
+    };
+
+    win.__EXPORTS__.onsuccess();
+
+    expect(mockAmplitude).toHaveBeenCalledWith('amplitude', 'init', 'test-api-key', null, {
+      autocapture: false,
+      guidesSurveys: false,
+      sessionReplay: false,
+    });
+    expect(mockGtmOnSuccess).toHaveBeenCalledTimes(1);
+    expect(mockGtmOnFailure).not.toHaveBeenCalled();
+  });
+
   test('track operation with event properties and groups', () => {
     win.data = {
       ...BASE_DATA,
