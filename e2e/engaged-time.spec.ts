@@ -46,8 +46,8 @@ for (const engagedTimeTracking of [true, false, undefined, { heartbeatIntervalMi
     await expect.poll(() => page.evaluate(() => (window as any).tagSucceeded)).toBe(true);
     const pageViews = () => payloads.flatMap(p => [...(p.events || []), ...(p.instant_events || [])]).filter(e => e.event_type === '[Amplitude] Page Viewed');
     await expect.poll(() => pageViews().length).toBeGreaterThan(0);
-    expect(scripts).toContain('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.52.0.min.js.br');
-    expect(scripts).toContain('https://cdn.amplitude.com/libs/analytics-browser-gtm-2.52.0-min.js.gz');
+    expect(scripts).toContain('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.54.0.min.js.br');
+    expect(scripts).toContain('https://cdn.amplitude.com/libs/analytics-browser-gtm-2.54.0-min.js.gz');
 
     if (engagedTimeTracking) {
       await page.getByRole('button').click();
