@@ -106,13 +106,13 @@ object for keys like `autocapture`.
 
 The Custom Enrichment checkbox has been removed. Existing saved tags can still contain
 `data.customEnrichment`; the template ignores it and initializes normally. The template
-loads Browser SDK 2.52.0, which no longer installs the plugin. Explicit
+loads Browser SDK 2.54.0, which no longer installs the plugin. Explicit
 `customEnrichment` values in either configuration field remain compatible with the SDK
 as a deprecated no-op.
 
 ## Engaged time tracking
 
-The tag loads Browser SDK **2.52.0**. Engaged time is opt-in and uses the existing
+The tag loads Browser SDK **2.54.0**. Engaged time is opt-in and uses the existing
 **New configuration options** field; there is no additional checkbox or change to
 the companion configuration variable template.
 

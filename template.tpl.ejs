@@ -144,7 +144,7 @@ scenarios:
         autocapture: {engagedTimeTracking: value, pageViews: true, sessions: false}
       };
       mock('injectScript', (url, onsuccess) => {
-        assertThat(url).isEqualTo('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.52.0.min.js.br');
+        assertThat(url).isEqualTo('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.54.0.min.js.br');
         onsuccess();
       });
       mock('copyFromWindow', key => {
