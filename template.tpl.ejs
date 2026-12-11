@@ -135,6 +135,27 @@ ___WEB_PERMISSIONS___
 ___TESTS___
 
 scenarios:
+- name: Init tag passes engaged time through New configuration options
+  code: |-
+    [true, false, {heartbeatIntervalMillis: 15000, inactivityTimeoutMillis: 180000}].forEach(value => {
+      mockData.type = 'init';
+      mockData.defaultEventTracking = true;
+      mockData.initOptionsMore = {
+        autocapture: {engagedTimeTracking: value, pageViews: true, sessions: false}
+      };
+      mock('injectScript', (url, onsuccess) => {
+        assertThat(url).isEqualTo('https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-2.52.0.min.js.br');
+        onsuccess();
+      });
+      mock('copyFromWindow', key => {
+        return function(instanceName, command, apiKey, userId, config) {
+          assertThat(command).isEqualTo('init');
+          assertThat(config.autocapture).isEqualTo(mockData.initOptionsMore.autocapture);
+        };
+      });
+      runCode(mockData);
+      assertApi('gtmOnSuccess').wasCalled();
+    });
 - name: Init tag with a single exclude referrer
   code: |-
     const excludeReferrers = "test.com";

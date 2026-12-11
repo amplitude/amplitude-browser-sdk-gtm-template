@@ -10,7 +10,7 @@ const makeTableMap = require('makeTableMap');
 const JSON = require('JSON');
 
 // Constants
-const WRAPPER_VERSION = '2.50.1';
+const WRAPPER_VERSION = '2.52.0';
 const JS_URL = 'https://cdn.amplitude.com/libs/analytics-browser-gtm-wrapper-'+WRAPPER_VERSION+'.min.js.br';
 const LOG_PREFIX = '[Amplitude / GTM] ';
 const WRAPPER_NAMESPACE = '_amplitude';
@@ -327,6 +327,8 @@ const generateConfiguration = (data) => {
     initOptions.autocapture = false;
   }
 
+  // Apply new SDK options last, including autocapture.engagedTimeTracking.
+  // This is a shallow merge: an autocapture override must include all desired tracking options.
   const mergedOptions = mergeObject(initOptions, data.initOptionsMore);
 
   if(initOptions.logLevel == 4){
