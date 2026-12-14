@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies and build
         run: |
-          pnpm install
+          pnpm install --frozen-lockfile
           pnpm build
           # Check that the template didn't change
           if ! git diff --quiet; then

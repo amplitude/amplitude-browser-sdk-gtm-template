@@ -16,10 +16,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      yaml-lint:
-        specifier: ^1.7.0
-        version: 1.7.0
     devDependencies:
       '@babel/preset-env':
         specifier: ^7.29.5
@@ -66,6 +62,9 @@ importers:
       vite:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@20.19.43)
+      yaml-lint:
+        specifier: ^1.7.0
+        version: 1.7.0
 
 packages:
 
