@@ -9,7 +9,7 @@ Use Node.js 20.19 or later on the 20.x line, 22.13 or later on the 22.x line, or
 To build the template run install and build
 
 ```
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 ```
 
