@@ -6,10 +6,11 @@ Repository for the Amplitude Analytics Browser SDK google tag manager template. 
 
 Start every release in [SDK Publisher → Publish Browser GTM template](https://github.com/amplitude/sdk-publisher/actions/workflows/browser-gtm.yml). You need access to the private repository.
 
-1. After Live Preview testing, copy the full commit SHA at the tip of this repository's `main`.
-2. Run the workflow on SDK Publisher's `main` with that SHA and public release notes. Leave **publish** unchecked to build, test and validate the proposed metadata without writing to GitHub.
-3. Start a fresh run with the same inputs and **publish** checked. If `main` advanced, review the new tip and repeat the dry run.
-4. Check the GitHub Release and its `amplitude-gtm.<short SHA>.tpl` asset. Review and merge the generated `metadata.yaml` PR to update the Gallery.
+1. After Live Preview testing, confirm that `main` contains the template you want to release.
+2. Run the workflow on SDK Publisher's `main`. Enter only the public release notes in `releaseDescription`. The workflow selects the latest commit on this repository's `main`, builds and tests it, then publishes that same commit. If `main` advances before publication, review the new tip and start a fresh run.
+3. Check the GitHub Release and its `amplitude-gtm.<short SHA>.tpl` asset. Review and merge the generated `metadata.yaml` PR to update the Gallery.
+
+During migration, the run summary shows **Dry run** until publishing is enabled in SDK Publisher. A dry run validates the template and metadata without creating a release or PR.
 
 If the run fails after creating a tag, stop and reconcile the tag, release asset and metadata PR with the release owner before starting another release.
 
