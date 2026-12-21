@@ -2,6 +2,17 @@
 
 Repository for the Amplitude Analytics Browser SDK google tag manager template. This is where the template is published to the GTM Gallery
 
+## Publishing to the GTM Gallery
+
+Start every release in [SDK Publisher → Publish Browser GTM template](https://github.com/amplitude/sdk-publisher/actions/workflows/browser-gtm.yml). You need access to the private repository.
+
+1. After Live Preview testing, copy the full commit SHA at the tip of this repository's `main`.
+2. Run the workflow on SDK Publisher's `main` with that SHA and public release notes. Leave **publish** unchecked to build, test and validate the proposed metadata without writing to GitHub.
+3. Start a fresh run with the same inputs and **publish** checked. If `main` advanced, review the new tip and repeat the dry run.
+4. Check the GitHub Release and its `amplitude-gtm.<short SHA>.tpl` asset. Review and merge the generated `metadata.yaml` PR to update the Gallery.
+
+If the run fails after creating a tag, stop and reconcile the tag, release asset and metadata PR with the release owner before starting another release.
+
 ## Getting Started
 
 Use Node.js 20.19 or later on the 20.x line, 22.13 or later on the 22.x line, or Node.js 24 and later.
