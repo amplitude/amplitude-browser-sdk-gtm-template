@@ -1,0 +1,12 @@
+issuer: https://token.actions.githubusercontent.com
+subject: repo:amplitude@2291562/sdk-publisher@1463082312:environment:browser-gtm-github
+audience: octo-sts.ops.amplitude.com
+claim_pattern:
+  ref: '^refs/heads/main$'
+  workflow_ref: '^amplitude/sdk-publisher/\.github/workflows/browser-gtm\.yml@refs/heads/main$'
+  job_workflow_ref: '^amplitude/amplitude-browser-sdk-gtm-template/\.github/workflows/publisher-release\.yml@4b664d2ee47e208ceaf6c175b0318df188d821f1$'
+  event_name: '^workflow_dispatch$'
+  run_attempt: '^1$'
+permissions:
+  contents: write
+  pull_requests: write
