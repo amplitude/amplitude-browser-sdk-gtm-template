@@ -10,13 +10,6 @@ onlyBuiltDependencies:
 
 trustPolicy: no-downgrade
 
-# Entries can be removed once these versions meet minimumReleaseAge.
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
-  - glob@14.0.9
-  - minimatch@11.0.12
-  - ws@8.23.2
-
 overrides:
   "@jest/reporters>glob": 14.0.9
   "cross-spawn@^7": 7.1.2
