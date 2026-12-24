@@ -17,4 +17,5 @@ overrides:
   "jest-runtime>glob": 14.0.9
   "jsdom>ws": 8.23.2
   "minimatch@>=10 <12": 11.0.12
+  "parse5@7": 8.1.1
   "test-exclude>glob": 14.0.9
