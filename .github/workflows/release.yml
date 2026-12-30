@@ -2,10 +2,8 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - metadata.yaml
+    branches: [main]
+    paths: [metadata.yaml]
 
 jobs:
   release:
@@ -13,56 +11,52 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout repository and tags
-        uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
+      - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3
-        with:
-          node-version: '26.15.1'
-
-      - name: Read release metadata
-        id: metadata
+      - name: Prepare the new template version
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          set -euo pipefail
-          SHA=$(sed -n '/^versions:$/ { n; s/^  - sha: //p; }' metadata.yaml)
-          NOTES_JSON=$(sed -n '/^versions:$/ { n; n; s/^    changeNotes: //p; }' metadata.yaml)
-          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ || -z "$NOTES_JSON" ]]; then
-            echo 'The latest metadata version needs a full SHA and change notes.' >&2
-            exit 1
+          sha=$(yq -e '.versions[0].sha' metadata.yaml)
+          previous=$(git show "$BEFORE:metadata.yaml" | yq -e '.versions[0].sha')
+          if [[ "$sha" == "$previous" ]]; then
+            echo "No new template version."
+            exit 0
           fi
-          printf '%s' "$NOTES_JSON" | node -e 'const notes = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (typeof notes !== "string" || !notes.trim()) process.exit(1); process.stdout.write(notes);' > release-notes.txt
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$sha" "$BEFORE"
+          tag=$(git rev-parse --short=5 "$sha")
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            # Never attach a template to a tag for a different commit.
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
+          fi
+
+          git show "$sha:template.tpl" > "$RUNNER_TEMP/amplitude-gtm.$tag.tpl"
+          yq -e '.versions[0].changeNotes | select(test("\S"))' metadata.yaml > "$RUNNER_TEMP/notes.txt"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
+        if: steps.version.outputs.sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ steps.metadata.outputs.sha }}
+          SHA: ${{ steps.version.outputs.sha }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          set -euo pipefail
-          git merge-base --is-ancestor "$SHA" HEAD
-          TAG=$(git rev-parse --short=5 "$SHA")
-          if git show-ref --verify --quiet "refs/tags/$TAG"; then
-            TAG_SHA=$(git rev-parse "$TAG^{commit}")
-            if [[ "$TAG_SHA" != "$SHA" ]]; then
-              echo "Tag $TAG points to another commit." >&2
+          asset="amplitude-gtm.$TAG.tpl"
+          if published=$(gh release view "$TAG" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name'); then
+            if ! grep -Fxq "$asset" <<< "$published"; then
+              echo "::error::Release $TAG is a draft or missing $asset. Inspect it before retrying."
               exit 1
             fi
+            echo "Release $TAG already includes $asset."
+            exit 0
           fi
-
-          ASSET="amplitude-gtm.$TAG.tpl"
-          git show "$SHA:template.tpl" > "$ASSET"
-          if gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
-            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"; then
-              gh release upload "$TAG" "$ASSET"
-            fi
-            if [[ $(gh release view "$TAG" --json isDraft --jq '.isDraft') == true ]]; then
-              gh release edit "$TAG" --draft=false
-            fi
-          else
-            gh release create "$TAG" --title "GTM Template Version: $TAG" \
-              --notes-file release-notes.txt --target "$SHA" "$ASSET"
-          fi
+          gh release create "$TAG" --target "$SHA" --title "GTM Template Version: $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.txt" "$RUNNER_TEMP/$asset"
