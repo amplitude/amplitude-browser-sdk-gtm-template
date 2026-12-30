@@ -15,13 +15,13 @@ pnpm build
 
 ## Release metadata
 
-After committing and pushing the template version to release, run this from that branch with a release description:
+After the template change is merged into `main`, create a branch from that commit and run:
 
 ```
-scripts/update-metadata.sh "Describe this release"
+pnpm update:metadata "Describe this release"
 ```
 
-The script installs dependencies, builds and tests the committed template, adds its SHA to `metadata.yaml`, lints the metadata, and creates a GitHub release. Releases from branches other than `main` are drafts. Commit and push the updated `metadata.yaml`, then create its pull request manually. The script does not create a PR.
+The command adds the current commit SHA to `metadata.yaml` and lints the file. Commit and push the metadata change, then create its pull request manually. When the metadata PR merges into `main`, GitHub Actions creates a release with the template from that SHA and the change notes from `metadata.yaml`. If release creation fails, rerun the Release workflow in GitHub Actions.
 
 ## Local Dev Testing
 
