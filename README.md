@@ -13,6 +13,18 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
+## Release metadata
+
+After the template change merges, create a branch from the commit on `main` you want to release. Run the following command with your own release notes.
+
+```sh
+pnpm update:metadata "Bump Browser SDK to 2.54.0"
+```
+
+The command adds the current commit SHA and notes to `metadata.yaml` and lints the result. Review the change, commit it, push your branch, and open the PR yourself.
+
+Build checks the YAML, the latest version's commit on `main`, and its release notes. When the PR merges with a new version SHA, GitHub Actions publishes the notes from `metadata.yaml` and attaches `template.tpl` from that commit. Editing notes alone skips publication.
+
 ## Local Dev Testing
 
 To locally, run the dev server and visit the home page. The Amplitude SDK will be on that page and you can test it manually from Chrome devtools.

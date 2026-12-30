@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [metadata.yaml]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare the new template version
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          sha=$(yq -e '.versions[0].sha' metadata.yaml)
+          previous=$(git show "$BEFORE:metadata.yaml" | yq -e '.versions[0].sha')
+          if [[ "$sha" == "$previous" ]]; then
+            echo "No new template version."
+            exit 0
+          fi
+
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$sha" "$BEFORE"
+          tag=$(git rev-parse --short=5 "$sha")
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            # Never attach a template to a tag for a different commit.
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
+          fi
+
+          git show "$sha:template.tpl" > "$RUNNER_TEMP/amplitude-gtm.$tag.tpl"
+          yq -e '.versions[0].changeNotes | select(test("\S"))' metadata.yaml > "$RUNNER_TEMP/notes.txt"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.version.outputs.sha }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          asset="amplitude-gtm.$TAG.tpl"
+          if published=$(gh release view "$TAG" --json isDraft,assets --jq 'select(.isDraft == false) | .assets[].name'); then
+            if ! grep -Fxq "$asset" <<< "$published"; then
+              echo "::error::Release $TAG is a draft or missing $asset. Inspect it before retrying."
+              exit 1
+            fi
+            echo "Release $TAG already includes $asset."
+            exit 0
+          fi
+          gh release create "$TAG" --target "$SHA" --title "GTM Template Version: $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.txt" "$RUNNER_TEMP/$asset"
