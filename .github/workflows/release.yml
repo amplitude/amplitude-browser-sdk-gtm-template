@@ -19,18 +19,50 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-
       - name: Setup Node.js
         uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3
         with:
-          node-version: '20.x'
+          node-version: '26.15.1'
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Read release metadata
+        id: metadata
+        run: |
+          set -euo pipefail
+          SHA=$(sed -n '/^versions:$/ { n; s/^  - sha: //p; }' metadata.yaml)
+          NOTES_JSON=$(sed -n '/^versions:$/ { n; n; s/^    changeNotes: //p; }' metadata.yaml)
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ || -z "$NOTES_JSON" ]]; then
+            echo 'The latest metadata version needs a full SHA and change notes.' >&2
+            exit 1
+          fi
+          printf '%s' "$NOTES_JSON" | node -e 'const notes = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (typeof notes !== "string" || !notes.trim()) process.exit(1); process.stdout.write(notes);' > release-notes.txt
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        run: node scripts/create-release.js
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.metadata.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SHA" HEAD
+          TAG=$(git rev-parse --short=5 "$SHA")
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            TAG_SHA=$(git rev-parse "$TAG^{commit}")
+            if [[ "$TAG_SHA" != "$SHA" ]]; then
+              echo "Tag $TAG points to another commit." >&2
+              exit 1
+            fi
+          fi
+
+          ASSET="amplitude-gtm.$TAG.tpl"
+          git show "$SHA:template.tpl" > "$ASSET"
+          if gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
+            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"; then
+              gh release upload "$TAG" "$ASSET"
+            fi
+            if [[ $(gh release view "$TAG" --json isDraft --jq '.isDraft') == true ]]; then
+              gh release edit "$TAG" --draft=false
+            fi
+          else
+            gh release create "$TAG" --title "GTM Template Version: $TAG" \
+              --notes-file release-notes.txt --target "$SHA" "$ASSET"
+          fi
