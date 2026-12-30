@@ -13,6 +13,16 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
+## Release metadata
+
+After committing and pushing the template version to release, run this from that branch with a release description:
+
+```
+scripts/update-metadata.sh "Describe this release"
+```
+
+The script installs dependencies, builds and tests the committed template, adds its SHA to `metadata.yaml`, lints the metadata, and creates a GitHub release. Releases from branches other than `main` are drafts. Commit and push the updated `metadata.yaml`, then create its pull request manually. The script does not create a PR.
+
 ## Local Dev Testing
 
 To locally, run the dev server and visit the home page. The Amplitude SDK will be on that page and you can test it manually from Chrome devtools.
