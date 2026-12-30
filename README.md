@@ -15,13 +15,13 @@ pnpm build
 
 ## Release metadata
 
-After the template change is merged into `main`, create a branch from that commit and run:
+After the template change is merged into `main`, create a branch from that commit. For example, to add notes for a Browser SDK 2.54.0 release, run:
 
 ```
-pnpm update:metadata "Describe this release"
+pnpm update:metadata "Bump Browser SDK to 2.54.0"
 ```
 
-The command adds the current commit SHA to `metadata.yaml` and lints the file. Commit and push the metadata change, then create its pull request manually. When the metadata PR merges into `main`, GitHub Actions creates a release with the template from that SHA and the change notes from `metadata.yaml`. If release creation fails, rerun the Release workflow in GitHub Actions.
+The command adds the current commit SHA to `metadata.yaml` and lints the file. It does not commit, push, or open a pull request. Commit and push the metadata change, then open its pull request yourself. When the metadata PR merges into `main`, GitHub Actions creates a release with the template from that SHA and the change notes from `metadata.yaml`. If release creation fails, rerun the Release workflow in GitHub Actions.
 
 ## Local Dev Testing
 
